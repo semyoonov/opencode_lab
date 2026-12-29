@@ -44,3 +44,6 @@ for await (const line of input) {
 
   if (process.stdin.isTTY) input.prompt();
 }
+
+// После команды выхода или финала не ждём конца потока в терминале.
+input.close();

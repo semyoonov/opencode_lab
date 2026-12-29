@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 
 function run(lines) {
   const result = spawnSync(process.execPath, ['src/cli.mjs'], {
@@ -27,6 +28,14 @@ test('На конце ввода игра завершается без ошиб
   const output = run([]);
   assert.match(output, /история/);
   assert.match(output, /выход/);
+});
+
+test('Команда выхода завершает процесс, даже когда stdin остаётся открытым', async () => {
+  const child = spawn(process.execPath, ['src/cli.mjs'], { timeout: 3000 });
+  child.stdin.write('выход\n');
+  const [code, signal] = await once(child, 'close');
+  assert.equal(signal, null, 'Процесс не завершился самостоятельно');
+  assert.equal(code, 0);
 });
 
 test('После финала программа игнорирует оставшиеся строки', () => {
