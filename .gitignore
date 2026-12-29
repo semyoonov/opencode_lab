@@ -1,0 +1,13 @@
+# Локальные материалы для сдачи
+/traces/
+/traces*.zip
+/tmp/
+/*.pdf
+
+# Файлы инструментов и настройки окружения
+node_modules/
+.opencode/package.json
+.opencode/*lock*
+.env
+.env.*
+*.log
