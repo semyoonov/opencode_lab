@@ -28,3 +28,13 @@ test('На конце ввода игра завершается без ошиб
   assert.match(output, /история/);
   assert.match(output, /выход/);
 });
+
+test('После финала программа игнорирует оставшиеся строки', () => {
+  const output = run([...Array(8).fill('4567'), '0123', 'ошибка']);
+  // Секрет либо равен 4567 (победа сразу), либо отличается во всех восьми ходах.
+  const won = output.includes('Победа!');
+  assert.equal(output.match(/На месте: \d/g)?.length, won ? 1 : 8);
+  if (won) assert.doesNotMatch(output, /Попытки закончились/);
+  else assert.match(output, /Попытки закончились\. Код: \d{4}/);
+  assert.doesNotMatch(output, /9\. 0123|Введите ровно/);
+});
